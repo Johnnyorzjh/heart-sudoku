@@ -1,4 +1,4 @@
-import {Game, difficulties, perTier, total, tierOf, labelOf, defaults} from './game.js';
+import {Game, difficulties, perTier, total, tierOf, labelOf, defaults, recordWin, restoreRuns, sortedRuns} from './game.js';
 import {peers, units, numbers, hint} from './engine.js';
 import {explain} from './hints.js';
 import {icon} from './icons.js';
@@ -33,7 +33,8 @@ function write(key, value) {
   } catch { noStorage(); }
 }
 const prefs = {...defaults, ...read('settings', {})};
-let results = read('results', {});
+const results = read('results', {});
+if (restoreRuns(results, id => read(playKey(id)))) write('results', results);
 let companion = read('companion');
 $('.cast').innerHTML = headerCast(companion);
 function showAlbum(preview) {
@@ -291,13 +292,47 @@ function levels() {
     '</label><button aria-label="下一页" data-page="1"' + (page+1 === pages ? ' disabled' : '') + '>' + icon('next') +
     '</button></div><p class="legend"><span class="dot"></span>进行中 ' + icon('check') + ' 已过关</p>');
 }
+function runRows(runs, descending) {
+  const fastest = sortedRuns(runs, false)[0];
+  const count = n => Number.isInteger(n) ? n + ' 次' : '—';
+  return sortedRuns(runs, descending).map(run => {
+    const badge = run === fastest ? '<span class="fastest">最快</span>' : '';
+    const tone = run.errors == null ? '' : run.errors === 0 ? 'clean' : 'mistakes';
+    return '<tr><td>' + timeFormat(run.millis) + badge + '</td><td class="' + tone + '">' +
+      count(run.errors) + '</td><td>' + count(run.hints) + '</td></tr>';
+  }).join('');
+}
+function runTable(id) {
+  const {runs} = results[id];
+  const clean = sortedRuns(runs, false).find(run => run.errors === 0);
+  const unknown = runs.some(run => run.errors == null || run.hints == null);
+  const benchmark = clean && runs.length > 1
+    ? '<div class="clean-best">' + icon('check') + '零失误最快 <strong>' + timeFormat(clean.millis) + '</strong></div>'
+    : '';
+  return '<div class="run-list"><table data-run-id="' + id + '" aria-label="本关通关记录"><thead><tr>' +
+    '<th scope="col" aria-sort="descending"><button data-action="sort-time" aria-label="用时从长到短，点按切换排序">用时 ' +
+    icon('arrow') + '</button></th><th scope="col">失误</th><th scope="col">代填</th>' +
+    '</tr></thead><tbody>' + runRows(runs,true) + '</tbody></table></div>' + benchmark +
+    (unknown ? '<p class="legacy-note">「—」表示旧版未保存该项次数。</p>' : '');
+}
+function sortTime() {
+  const header = modal.querySelector('[aria-sort]');
+  const descending = header.getAttribute('aria-sort') !== 'descending';
+  const runs = results[modal.querySelector('[data-run-id]').dataset.runId].runs;
+  modal.querySelector('tbody').innerHTML = runRows(runs,descending);
+  header.setAttribute('aria-sort',descending ? 'descending' : 'ascending');
+  header.querySelector('button').setAttribute('aria-label', (descending ? '用时从长到短' : '用时从短到长') + '，点按切换排序');
+  modal.querySelector('.run-list').scrollTop = 0;
+}
 function selectLevel(id) {
-  if (game.id === id && !game.finished) return closePanel();
-  const data = read(playKey(id));
-  if (results[id] && (!data || data.board === new Game(id).answer.join(''))) {
-    panel('replay',labelOf(id), '<p>这关已经完成，最佳用时 ' + timeFormat(results[id].best) + '。再玩一次会保留原来的记录。</p>' +
-      '<button class="primary" data-replay="' + id + '">再玩一次</button>' + action('back-levels','返回选关','text-button'));
-  } else openGame(id);
+  if (!results[id]) return game.id === id ? closePanel() : openGame(id);
+  const saved = read(playKey(id));
+  const resume = game.id === id ? !game.finished : saved && saved.board !== new Game(id).answer.join('');
+  tier = tierOf(id);
+  page = Math.floor((id % perTier) / pageSize);
+  panel('replay',labelOf(id), runTable(id) +
+    '<button class="primary" data-' + (resume ? 'resume' : 'replay') + '="' + id + '">' +
+    (resume ? '继续本关' : '再玩一次') + '</button>' + action('back-levels','返回选关','text-button'));
 }
 
 function stats() {
@@ -357,11 +392,7 @@ function success(record) {
   let unlocked;
   if (record) {
     const old = results[game.id];
-    results[game.id] = {
-      best:Math.min(old?.best ?? Infinity,game.millis),
-      solo:!!old?.solo || !game.hints,
-      clean:!!old?.clean || !game.errors
-    };
+    results[game.id] = recordWin(old, game);
     if (!old) unlocked = unlockAt(Object.keys(results).length);
     write('results',results);
     save();
@@ -381,7 +412,7 @@ function success(record) {
 const actions = {
   album:() => showAlbum(),
   levels:() => pickTier(tierOf(game.id)),
-  'back-levels':levels, stats, settings, help, pause, restart,
+  'back-levels':levels, 'sort-time':sortTime, stats, settings, help, pause, restart,
   reset:() => openGame(game.id, true),
   next:() => {
     if (game.id === total-1) return pickTier(tierOf(game.id));
@@ -409,6 +440,7 @@ document.addEventListener('click', event => {
   else if ('level' in d) selectLevel(+d.level);
   else if ('friend' in d) showAlbum(d.friend);
   else if ('choose' in d) choose(d.choose);
+  else if ('resume' in d) game.id === +d.resume ? closePanel() : openGame(+d.resume);
   else if ('replay' in d) openGame(+d.replay, true);
   else actions[d.action]?.();
 });

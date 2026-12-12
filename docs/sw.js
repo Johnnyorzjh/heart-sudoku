@@ -1,6 +1,6 @@
 // Keep this cache separate from other apps sharing a GitHub Pages origin.
 const prefix = 'heart-sudoku-v';
-const version = prefix + '3';
+const version = prefix + '4';
 const files = [
   './', './index.html', './style.css', './app.js', './icons.js',
   './engine.js', './game.js', './hints.js', './puzzles.js', './offline.js',
@@ -64,7 +64,9 @@ async function install() {
   await snapshot('write', Object.fromEntries(entries));
   if (!intact(await snapshot('read'))) throw Error('Cannot persist offline data');
 }
-self.addEventListener('install', event => event.waitUntil(install()));
+// A running game stays on its loaded code. The next launch can use the
+// verified update even if another tab is still open.
+self.addEventListener('install', event => event.waitUntil(install().then(() => self.skipWaiting())));
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys().catch(() => []);

@@ -8,6 +8,44 @@ export const tierOf = id => Math.floor(id / perTier);
 export const labelOf = id => difficulties[tierOf(id)] + ' · 第 ' + (id % perTier + 1) + ' 关';
 export const defaults = {check:true, highlight:true, clean:true, clock:true};
 
+const runOf = ({millis, errors, hints}) => ({millis, errors, hints});
+
+export function recordWin(previous, game) {
+  return {
+    best: Math.min(previous?.best ?? Infinity, game.millis),
+    solo: !!previous?.solo || game.hints === 0,
+    clean: !!previous?.clean || game.errors === 0,
+    runs: [...(previous?.runs ?? []), runOf(game)]
+  };
+}
+
+// The original summary's clean and solo flags can describe different attempts.
+// Recover exact counts only from a finished board, before a replay replaces it.
+export function restoreRuns(results, getSave) {
+  let changed = false;
+  for (const [id, result] of Object.entries(results)) {
+    if (Array.isArray(result.runs)) continue;
+    const saved = getSave(+id);
+    const runs = [];
+    if (Number.isFinite(saved?.millis) && saved.board === new Game(+id).answer.join('')) {
+      runs.push(runOf(saved));
+    }
+    if (result.best !== runs[0]?.millis) {
+      runs.push({millis:result.best, errors:null, hints:null});
+    }
+    result.runs = runs;
+    changed = true;
+  }
+  return changed;
+}
+
+export function sortedRuns(runs, descending = true) {
+  return [...runs].sort((a,b) =>
+    (descending ? b.millis - a.millis : a.millis - b.millis) ||
+    (a.errors ?? Infinity) - (b.errors ?? Infinity) ||
+    (a.hints ?? Infinity) - (b.hints ?? Infinity));
+}
+
 export class Game {
   constructor(id, saved = null) {
     this.id = id;

@@ -282,6 +282,50 @@ h3 { font-size: 16px; font-weight: 600; }
 .stat span { font: 500 14px var(--data); color:var(--muted); }
 .sheet .muted { font-size:13px; margin:16px 0 20px; }
 
+.run-list { max-height:274px; overflow:auto; overscroll-behavior:contain; }
+@media (max-height:700px) { .run-list { max-height:228px; } }
+@media (max-height:610px) { .run-list { max-height:182px; } }
+.run-list table {
+  width:100%;
+  border-spacing:0;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+}
+.run-list th {
+  position:sticky;
+  top:0;
+  padding:0;
+  background:var(--tint);
+  font-size:13px;
+  font-weight:550;
+  color:var(--dark);
+}
+.run-list th:first-child { border-radius:12px 0 0 12px; }
+.run-list th:last-child { border-radius:0 12px 12px 0; }
+.run-list :is(th,td):first-child { width:46%; text-align:left; padding-left:12px; }
+.run-list th button { height:44px; gap:5px; }
+.run-list th .icon { font-size:15px; transform:rotate(90deg); }
+.run-list [aria-sort=ascending] .icon { transform:rotate(-90deg); }
+.run-list td { height:46px; font-size:15px; font-weight:500; border-bottom:1px solid var(--line); }
+.run-list td:first-child { font:600 17px var(--data); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.run-list .fastest {
+  display:inline-block;
+  padding:2px 6px;
+  margin-left:7px;
+  vertical-align:2px;
+  border-radius:7px;
+  font:500 11px/1.45 -apple-system, "PingFang SC", sans-serif;
+  color:var(--dark);
+  background:var(--tint);
+}
+.run-list .clean, .clean-best { color:#3d704e; }
+.run-list .mistakes { color:#ae4f3f; }
+.clean-best { display:flex; align-items:center; gap:5px; margin:14px 0 0; font-size:13px; }
+.clean-best svg { font-size:16px; }
+.clean-best strong { font:600 15px var(--data); }
+.sheet .legacy-note { font-size:12px; margin:12px 0 0; }
+.replay .primary { margin-top:20px; }
+
 .setting { display:flex; align-items:center; gap:10px; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--line); cursor:pointer; }
 .setting:last-of-type { border-bottom:0; margin-bottom:12px; }
 .setting b { font-weight:580; }
