@@ -1,0 +1,16 @@
+{
+  "name": "心动数独",
+  "short_name": "心动数独",
+  "description": "五档难度，2500 关。随时存档，离线可玩。",
+  "id": "./",
+  "lang": "zh-CN",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f1efe8",
+  "theme_color": "#f1efe8",
+  "icons": [
+    {"src":"./icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"./icon-512.png","type":"image/png","sizes":"512x512","purpose":"any maskable"}
+  ]
+}

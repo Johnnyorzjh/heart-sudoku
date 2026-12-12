@@ -1,0 +1,10 @@
+{
+  "name": "heart-sudoku",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8765 --bind 127.0.0.1 --directory docs",
+    "generate": "node scripts/generate.js",
+    "test": "node --test tests/*.test.js"
+  }
+}

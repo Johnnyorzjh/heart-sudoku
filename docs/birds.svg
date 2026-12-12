@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="254" height="126" viewBox="0 0 254 126">
+  <defs>
+    <radialGradient id="shade">
+      <stop stop-color="#53492c" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#53492c" stop-opacity="0"/>
+    </radialGradient>
+    <g id="bird" stroke-linejoin="round">
+      <ellipse cx="74" cy="119" rx="52" ry="6" fill="url(#shade)"/>
+      <g stroke="#805943" stroke-width="2.1" fill="none" stroke-linecap="round">
+        <path d="M70 101l-1 16 7 1m-7-1-4 1m22-15-1 13 7 2m-7-2-4 2"/>
+      </g>
+      <path d="M54 77 2 103l33-1L9 113l53-12Z" fill="var(--deep)"/>
+      <path d="M60 85 2 103l35-3Z" fill="var(--dark)"/>
+      <path d="M9 113 48 94l-1 8Z" fill="var(--base)"/>
+      <path d="M28 90 55 55l6-18 16-12 20 1 14 10 5 17-6 14-2 17-8 15-17 9-19-2-17-7Z" fill="var(--base)"/>
+      <path d="m28 90 44-9-8 25-17-7Z" fill="var(--dark)"/>
+      <path d="m28 90 23 2 13 14-17-7Z" fill="var(--deep)"/>
+      <path d="m51 92 42-7-10 23-19-2Z" fill="var(--mid)"/>
+      <path d="M66 65 90 42l21-6 5 17-6 14-2 17-8 15-17 9-14-4Z" fill="#fff6da"/>
+      <path d="M69 104 80 79l12 18-9 11Z" fill="#e5d8b9"/>
+      <path d="m83 108 9-11 16-13-8 15Z" fill="#f2e9cb"/>
+      <path d="m80 79 30-12-2 17-16 13Z" fill="#fff8e8"/>
+      <path d="m66 65 17-25 10 20-13 19Z" fill="var(--soft)"/>
+      <path d="m80 79 13-19 17 7Z" fill="#fff2d2"/>
+      <path d="m93 60 23-7-6 14Z" fill="#fffdf1"/>
+      <path d="M55 55 61 37l16-12-2 17Z" fill="var(--mid)"/>
+      <path d="m61 37 16-12 20 1-22 16Z" fill="var(--pale)"/>
+      <path d="m75 42 22-16 14 10-15 2Z" fill="var(--soft)"/>
+      <path d="m55 55 20-13 21-4-14 14-5 16Z" fill="var(--base)"/>
+      <path d="m75 42 21-4-14 14Z" fill="var(--mid)"/>
+      <path d="m82 52 14-14 15-2 5 17-23 7Z" fill="#fff8e6"/>
+      <path d="m111 36 5 17-9-8Z" fill="var(--pale)"/>
+      <path d="M77 68 82 52l11 8-8 12Z" fill="var(--pale)"/>
+      <path d="m113 49 13 5-14 5Z" fill="#e19d4d"/>
+      <path d="m112 55 14-1-14 5Z" fill="#ac663d"/>
+      <path d="m23 92 24-30 15-6 17 10-4 17-17 10Z" fill="var(--dark)"/>
+      <path d="m23 92 24-30 15-6-7 17Z" fill="var(--base)"/>
+      <path d="m47 62 15-6 17 10-24 7Z" fill="var(--soft)"/>
+      <path d="m23 92 32-19 24-7-21 16Z" fill="var(--mid)"/>
+      <path d="m58 82 21-16-4 17-17 10Z" fill="var(--base)"/>
+      <path d="M23 92 58 82l-17 9Z" fill="var(--deep)"/>
+      <path d="m41 91 17-9 17 1-17 10Z" fill="var(--dark)"/>
+      <path d="m87 61 6-5 10 2-3 6-9 2Z" fill="#e79f86" opacity=".45"/>
+      <circle r="4.4" cx="101" cy="48.5" fill="#312d29"/>
+      <circle r="1.4" cx="102" cy="47" fill="white"/>
+    </g>
+  </defs>
+  <use xlink:href="#bird" transform="translate(-1 0)" style="--deep:#3d584c;--dark:#52715c;--base:#6e906f;--mid:#95b18c;--soft:#b3c99d;--pale:#d1dfb3"/>
+  <use xlink:href="#bird" transform="translate(247 11) scale(-.91 .91)" style="--deep:#994e41;--dark:#c26953;--base:#dd8567;--mid:#f1a07c;--soft:#ffc59d;--pale:#ffddae"/>
+  <path d="m127 11-6-5-7 1-3 7 4 7 12 10 12-10 4-7-3-7-7-1Z" fill="#d9755e"/>
+  <path d="m127 11-6-5-7 1-3 7 10 2Z" fill="#f5a48c"/>
+  <path d="m127 11-6 5 6 15 3-14 10-10-7-1Z" fill="#e88970"/>
+  <path d="m127 31 12-10 4-7-13 3Z" fill="#bc6252"/>
+</svg>
