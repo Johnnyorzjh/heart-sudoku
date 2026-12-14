@@ -121,6 +121,7 @@ const digits = Array.from({length:9}, (_,i) => {
 function draw() {
   const {selected, givens, notes, board:values, finished} = game;
   const current = values[selected];
+  const suggestion = prefs.lastCell && !pencil && !tip ? game.lastCellDigit : 0;
   const focus = tip?.unit === undefined ? [] : units[tip.unit];
   const counts = Array(10).fill(0);
   cells.forEach((cell,i) => {
@@ -143,6 +144,7 @@ function draw() {
     if (n) text = n + (givens[i] ? '，题目数字' : wrong && prefs.check ? '，错误' : '，已填');
     else if (notes[i]) text = '笔记 ' + numbers(notes[i]).join('、');
     else text = '空格';
+    if (i === selected && suggestion) text += '，推荐填入 ' + suggestion;
     cell.setAttribute('aria-label','第' + (Math.floor(i/9)+1) + '行第' + (i%9+1) + '列，' + text);
     const content = n ? String(n) : notes[i] ? '<span class="marks">' +
       digits.map((_,k) => '<span' + (current === k+1 && prefs.highlight ? ' class="lit"' : '') + '>' +
@@ -150,9 +152,12 @@ function draw() {
     if (cell.innerHTML !== content) cell.innerHTML = content;
   });
   digits.forEach((key,i) => {
+    const suggested = suggestion === i+1;
     key.classList.toggle('complete', counts[i+1] === 9);
     key.classList.toggle('matching', current === i+1 && prefs.highlight);
-    key.setAttribute('aria-label', (pencil ? '笔记 ' : '填入 ') + (i+1) + '，还剩 ' + (9-counts[i+1]) + ' 个');
+    key.classList.toggle('suggested', suggested);
+    key.setAttribute('aria-label', (pencil ? '笔记 ' : '填入 ') + (i+1) +
+      (suggested ? '，推荐' : '') + '，还剩 ' + (9-counts[i+1]) + ' 个');
   });
   $('#timer').hidden = $('.time [data-icon="clock"]').hidden = !prefs.clock;
   $('#pause').setAttribute('aria-label', finished ? '查看过关结果' : '暂停');
@@ -352,6 +357,7 @@ function settings() {
   const toggles = [
     ['check','错误提醒','用红色标出填错的数字'],
     ['highlight','同数高亮','点选数字，找出棋盘上的相同数字'],
+    ['lastCell','最后一格高亮','选中行、列或宫中唯一的空格，点亮对应数字键'],
     ['clean','自动清理笔记','填对后，移除同行、列、宫的相同笔记'],
     ['clock','显示计时','隐藏时仍会记录过关用时']
   ];
@@ -365,6 +371,7 @@ function help() {
   panel('help','玩法说明',
     '<h3>每个数字只出现一次</h3><p>在空格里填入 1 到 9，让每一行、每一列和每个粗线围成的 3 × 3 宫都没有重复的数字。</p>' +
     '<h3>选格与填数</h3><p>点空格，再点数字。深色是题目，绿色是你填的数。点一个已填的数字，就能看到它的其他位置。填满 9 个后，数字键会变淡。</p>' +
+    '<h3>只差一格时</h3><p>在设置里开启「最后一格高亮」，选中一行、一列或一宫里唯一的空格时，对应的数字键会亮起。仍需自己填数，不计入代填次数。做笔记或盘面有错时不会亮起。</p>' +
     '<h3>暂时拿不准？</h3><p>打开「笔记」可以标上几个候选数，再点一次数字即可取消。在设置里也能自动填写候选数。关闭「笔记」后就能正式填数。</p>' +
     '<h3>卡住时点「提示」</h3><p>先看推理，再决定要不要代填。看提示不计入代填次数。选关时会保留每一关的进度。</p>' +
     action('close','知道了'));

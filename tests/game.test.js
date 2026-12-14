@@ -54,6 +54,61 @@ test('mass candidate entry is one undoable operation', () => {
   assert.ok(g.notes.every(n=>n===0));
 });
 
+// 入门第 1 关。第 3 行第 6 列缺 6，第 2 行第 6 列缺 3。
+const lastTwo = '563184927291750648487920531726431859849265713135897462914572386672348195358619274';
+
+test('the initial selection does not reveal a digit before play starts', () => {
+  const g = new Game(10); // The centre is the last empty cell in column 5.
+  assert.equal(g.lastCellDigit,0);
+  g.started = true;
+  assert.equal(g.lastCellDigit,5);
+});
+
+test('last-cell highlights follow the selected row without entering a value or using a hint', () => {
+  const g = new Game(0, {board:lastTwo, selected:23});
+  const before = JSON.stringify(g.save());
+  assert.equal(g.lastCellDigit,6);
+  assert.equal(JSON.stringify(g.save()),before);
+  g.selected = 14;
+  assert.equal(g.lastCellDigit,3);
+  g.enter(3);
+  assert.equal(g.lastCellDigit,0);
+  g.selected = 23;
+  assert.equal(g.lastCellDigit,6);
+  assert.equal(g.board[23],0);
+  g.enter(6);
+  assert.ok(g.finished);
+  assert.equal(g.lastCellDigit,0);
+  assert.equal(g.hints,0);
+  assert.equal(g.errors,0);
+});
+
+test('a column or box with one blank qualifies, an ordinary single does not', () => {
+  const g = new Game(0, {board:lastTwo, selected:14});
+  g.enter(3);
+  g.selected = 23;
+  g.board[22] = 0; // One blank in column 6, two in both the row and box.
+  assert.equal(g.lastCellDigit,6);
+  g.board[50] = 0; // Still only one candidate, but every unit has multiple blanks.
+  assert.equal(g.lastCellDigit,0);
+  g.board[22] = 2;
+  g.board[25] = 0; // Only the upper middle box has one blank.
+  assert.equal(g.lastCellDigit,6);
+  g.selected = 13;
+  assert.equal(g.lastCellDigit,0);
+});
+
+test('a wrong entry anywhere suppresses the last-cell highlight until corrected', () => {
+  const g = new Game(0, {board:lastTwo, selected:79});
+  g.enter(3);
+  g.selected = 23;
+  assert.equal(g.lastCellDigit,0);
+  g.undo();
+  g.selected = 23;
+  assert.equal(g.lastCellDigit,6);
+  assert.equal(g.errors,1);
+});
+
 test('all friends, app icons, scripts and assets are available for offline use', () => {
   const cast = Array.from({length:101},(_,i)=>unlockAt(i)).filter(Boolean);
   assert.equal(new Set(cast.map(c=>c.id)).size,10);

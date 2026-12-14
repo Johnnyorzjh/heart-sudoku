@@ -1,6 +1,6 @@
 // Keep this cache separate from other apps sharing a GitHub Pages origin.
 const prefix = 'heart-sudoku-v';
-const version = prefix + '4';
+const version = prefix + '5';
 const files = [
   './', './index.html', './style.css', './app.js', './icons.js',
   './engine.js', './game.js', './hints.js', './puzzles.js', './offline.js',

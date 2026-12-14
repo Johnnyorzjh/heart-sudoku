@@ -1,4 +1,4 @@
-import {candidates, peers, solve} from './engine.js';
+import {candidates, numbers, peers, solve, units} from './engine.js';
 import {puzzles} from './puzzles.js';
 
 export const difficulties = ['入门','简单','中等','困难','大师'];
@@ -6,7 +6,7 @@ export const perTier = puzzles[0].length;
 export const total = puzzles.length * perTier;
 export const tierOf = id => Math.floor(id / perTier);
 export const labelOf = id => difficulties[tierOf(id)] + ' · 第 ' + (id % perTier + 1) + ' 关';
-export const defaults = {check:true, highlight:true, clean:true, clock:true};
+export const defaults = {check:true, highlight:true, lastCell:false, clean:true, clock:true};
 
 const runOf = ({millis, errors, hints}) => ({millis, errors, hints});
 
@@ -81,6 +81,15 @@ export class Game {
   }
   wrong(i) {
     return !!this.board[i] && this.board[i] !== this.answer[i];
+  }
+  get lastCellDigit() {
+    const {board, selected} = this;
+    if (!this.started || this.finished || board[selected]) return 0;
+    // Limit the shortcut to counting the missing digit in a nearly full unit.
+    const last = units.some(unit =>
+      unit.includes(selected) && unit.every(i => i === selected || board[i]));
+    if (!last || board.some((_,i) => this.wrong(i))) return 0;
+    return numbers(candidates(board,selected))[0];
   }
   enter(n, {pencil = false, clean = true, assist = false} = {}) {
     const i = this.selected;

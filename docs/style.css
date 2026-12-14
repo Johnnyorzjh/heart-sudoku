@@ -206,6 +206,11 @@ h1 { font-size: 36px; line-height: 1.14; letter-spacing: .032em; white-space: no
   box-shadow: inset 0 -2px 0 #213d301c;
 }
 .keys button.matching { background: #46624b; }
+.keys button.suggested {
+  background: #216749;
+  box-shadow: 0 0 0 1.5px var(--milk), 0 0 0 3px #70986a;
+  transform: translateY(-2px);
+}
 .keys button.complete { opacity: .43; }
 .keys.pencil button { color: var(--dark); background: #e6ede0; border: 1px dashed var(--sage); box-shadow: none; }
 footer {
@@ -329,7 +334,7 @@ h3 { font-size: 16px; font-weight: 600; }
 .setting { display:flex; align-items:center; gap:10px; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--line); cursor:pointer; }
 .setting:last-of-type { border-bottom:0; margin-bottom:12px; }
 .setting b { font-weight:580; }
-.setting small { display:block; font-size:12px; color:var(--muted); margin-top:3px; }
+.setting small { display:block; font-size:12px; color:var(--muted); margin-top:3px; text-wrap:balance; }
 .setting input { flex:none; width:44px; height:27px; border-radius:20px; background:#cdd5cc; position:relative; }
 .setting input::after { content:""; position:absolute; left:3px; top:3px; width:21px; height:21px; border-radius:50%; background:white; transition: transform .18s; }
 .setting input:checked { background:var(--sage); }
@@ -543,6 +548,7 @@ footer [data-icon=heart] { color:#cd816c; }
 }
 @media (max-width:580px) and (max-height:610px) {
   body { padding-top:max(4px,env(safe-area-inset-top)); }
+  .setting { padding-block:9px; }
   .masthead { height:58px; }
   h1 { font-size:25px; }
   .info { height:44px; }
